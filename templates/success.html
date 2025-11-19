@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Process Complete</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        poppins: ['Poppins', 'sans-serif'],
+                        roboto: ['Roboto Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyan: {
+                            500: '#00ffff',
+                            600: '#00e5e5',
+                            700: '#00cccc',
+                        },
+                        purple: '#8a2be2',
+                        blue: '#6f7fff',
+                    },
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Roboto Mono', monospace;
+            background: linear-gradient(180deg, #0a0f25, #1c1f3a);
+            color: #e0e0e0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Soft glow headings inspired by cognition */
+        .neon-text {
+            text-shadow: 0 0 6px #7f7fff, 0 0 12px #a37fff;
+        }
+
+        /* Animated gradient button */
+        .neon-button {
+            background: linear-gradient(270deg, #6f7fff, #a37fff, #bbaaff);
+            background-size: 600% 600%;
+            animation: gradientShift 6s ease infinite;
+            color: #fff;
+        }
+        @keyframes gradientShift {
+            0%{background-position:0% 50%}
+            50%{background-position:100% 50%}
+            100%{background-position:0% 50%}
+        }
+
+        /* Glow card effect */
+        .glow-card {
+            backdrop-filter: blur(6px);
+            background-color: rgba(28,31,58,0.8);
+            border: 1px solid rgba(111,127,255,0.2);
+            box-shadow: 0 0 15px rgba(111,127,255,0.3);
+            border-radius: 1rem;
+            padding: 2rem;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .glow-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 25px rgba(111,127,255,0.45);
+        }
+
+        /* Floating brain/EEG emojis background */
+        .floating-emojis {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .floating-emojis span {
+            position: absolute;
+            opacity: 0.2;
+            font-size: 24px;
+            animation: floatRandom 20s linear infinite;
+        }
+        @keyframes floatRandom {
+            0%   { transform: translate(var(--x0), var(--y0)) rotate(0deg); opacity: 0.2; }
+            25%  { transform: translate(var(--x1), var(--y1)) rotate(15deg); opacity: 0.4; }
+            50%  { transform: translate(var(--x2), var(--y2)) rotate(-15deg); opacity: 0.3; }
+            75%  { transform: translate(var(--x3), var(--y3)) rotate(10deg); opacity: 0.4; }
+            100% { transform: translate(var(--x0), var(--y0)) rotate(0deg); opacity: 0.2; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Floating emojis background -->
+    <div class="floating-emojis"></div>
+
+    <!-- Main content card -->
+    <div class="glow-card z-10">
+        <h2 class="text-4xl font-bold text-cyan-500 neon-text mb-4">🎉 Processing Done!</h2>
+        <p class="text-gray-300 mb-6">Your EEG file is ready to download.</p>
+        <a href="{{ download_link }}" class="neon-button font-semibold py-3 px-6 rounded-lg hover:scale-105 transform transition inline-block mb-4">Download File</a>
+        <br>
+        <a href="/" class="text-cyan-300 underline text-sm">Go back to homepage</a>
+    </div>
+
+    <script>
+        // Emoji options
+        const emojis = ['🧠','💭','🌊','⚡','🌀'];
+        const container = document.querySelector('.floating-emojis');
+
+        for(let i=0; i<25; i++){ // More emojis for lively effect
+            const emoji = document.createElement('span');
+            emoji.innerText = emojis[Math.floor(Math.random()*emojis.length)];
+
+            emoji.style.setProperty('--x0', Math.random()*100 + 'vw');
+            emoji.style.setProperty('--y0', Math.random()*100 + 'vh');
+            emoji.style.setProperty('--x1', Math.random()*100 + 'vw');
+            emoji.style.setProperty('--y1', Math.random()*100 + 'vh');
+            emoji.style.setProperty('--x2', Math.random()*100 + 'vw');
+            emoji.style.setProperty('--y2', Math.random()*100 + 'vh');
+            emoji.style.setProperty('--x3', Math.random()*100 + 'vw');
+            emoji.style.setProperty('--y3', Math.random()*100 + 'vh');
+
+            const size = 16 + Math.random()*30;
+            emoji.style.fontSize = size + 'px';
+            emoji.style.animationDuration = 15 + Math.random()*15 + 's';
+
+            container.appendChild(emoji);
+        }
+    </script>
+
+</body>
+</html>

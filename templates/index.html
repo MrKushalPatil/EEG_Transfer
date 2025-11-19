@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EEG: Explore Brain Activity</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- AOS (Animate on Scroll) -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        poppins: ['Poppins', 'sans-serif'],
+                        roboto: ['Roboto Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyan: {
+                            500: '#00ffff',
+                            600: '#00e5e5',
+                            700: '#00cccc',
+                        },
+                        magenta: '#ff00ff',
+                        purple: '#8a2be2',
+                    },
+                }
+            }
+        }
+    </script>
+
+    <style>
+    html { scroll-behavior: smooth; }
+    body {
+        background: linear-gradient(180deg, #0a0f25, #1c1f3a);
+        color: #e0e0e0;
+    }
+
+    /* Soft glow headings inspired by cognition */
+    .neon-text {
+        text-shadow: 0 0 6px #7f7fff, 0 0 12px #a37fff;
+    }
+
+    /* Animated gradient button (soft brainy colors) */
+    .neon-button {
+        background: linear-gradient(270deg, #6f7fff, #a37fff, #bbaaff);
+        background-size: 600% 600%;
+        animation: gradientShift 6s ease infinite;
+        color: #fff;
+    }
+    @keyframes gradientShift {
+        0%{background-position:0% 50%}
+        50%{background-position:100% 50%}
+        100%{background-position:0% 50%}
+    }
+
+    /* Glow card effect */
+    .glow-card {
+        backdrop-filter: blur(6px);
+        background-color: rgba(28,31,58,0.8);
+        border: 1px solid rgba(111,127,255,0.2);
+        box-shadow: 0 0 15px rgba(111,127,255,0.3);
+        border-radius: 1rem;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .glow-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0 25px rgba(111,127,255,0.45);
+    }
+
+    /* Waveform animation */
+    .waveform {
+        height: 140px;
+        background: repeating-linear-gradient(
+            90deg,
+            rgba(111,127,255,0.15),
+            rgba(111,127,255,0.15) 2px,
+            transparent 2px,
+            transparent 4px
+        );
+        animation: wave 2s linear infinite;
+        position: absolute;
+        top: 0; left: 0; width: 100%;
+        z-index: -1;
+    }
+    @keyframes wave {
+        0% { background-position-x: 0; }
+        100% { background-position-x: 100%; }
+    }
+
+    .glow-card:hover {
+    transform: translateY(-5px) rotateX(2deg) rotateY(2deg);
+}
+
+.glow-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: linear-gradient(45deg, #6f7fff, #a37fff, #bbaaff);
+    opacity: 0.1;
+    border-radius: 1rem;
+    z-index: -1;
+    animation: gradientShift 6s ease infinite;
+}
+
+    
+</style>
+<!-- Floating brain/EEG emojis background -->
+<div class="floating-emojis"></div>
+<style>
+.floating-emojis {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none; /* doesn’t block clicks */
+    z-index: 0;
+    overflow: hidden;
+}
+
+.floating-emojis span {
+    position: absolute;
+    opacity: 0.2;
+    font-size: 24px;
+    animation: floatRandom 20s linear infinite;
+}
+
+@keyframes floatRandom {
+    0%   { transform: translate(var(--x0), var(--y0)) rotate(0deg); opacity: 0.2; }
+    25%  { transform: translate(var(--x1), var(--y1)) rotate(15deg); opacity: 0.4; }
+    50%  { transform: translate(var(--x2), var(--y2)) rotate(-15deg); opacity: 0.3; }
+    75%  { transform: translate(var(--x3), var(--y3)) rotate(10deg); opacity: 0.4; }
+    100% { transform: translate(var(--x0), var(--y0)) rotate(0deg); opacity: 0.2; }
+}
+</style>
+
+</head>
+<body class="bg-gray-950 text-white font-roboto">
+
+    <!-- Navbar -->
+    <header class="w-full fixed top-0 z-50 bg-gray-900/80 backdrop-blur-md shadow-lg flex justify-center items-center">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-cyan-500 neon-text">EEG Explorer</h1>
+                    </div>
+    </header>
+
+    <main class="pt-28">
+
+        <!-- Hero Section -->
+        <section class="min-h-screen flex flex-col justify-center items-center text-center px-4 relative overflow-hidden">
+            
+            <h2 class="text-5xl md:text-6xl font-bold text-cyan-500 neon-text mb-6" data-aos="zoom-in">Discover EEG</h2>
+            <p class="max-w-2xl text-lg text-gray-300 mb-10" data-aos="fade-up" data-aos-delay="200">
+                Explore how Electroencephalography (EEG) captures brain activity, and preprocess or enhance your EEG data using cutting-edge transfer learning techniques.
+            </p>
+            <a href="#preprocess-upload" class="py-3 px-8 neon-button text-black font-semibold hover:scale-105 transform transition rounded-lg" data-aos="fade-up" data-aos-delay="400">Get Started</a>
+        </section>
+
+        <!-- Learn Section -->
+        <section class="py-20" data-aos="fade-up">
+            <div class="max-w-5xl mx-auto px-6 glow-card p-10 space-y-10">
+                <h3 class="text-3xl font-bold text-cyan-500 neon-text mb-4">Learn About EEG</h3>
+
+                <div class="tabs flex justify-center gap-4 mb-8">
+                    <button class="tab-button px-6 py-2 rounded-lg bg-gray-800 hover:bg-cyan-600 transition text-cyan-400 font-medium">What is EEG?</button>
+                    <button class="tab-button px-6 py-2 rounded-lg bg-gray-800 hover:bg-cyan-600 transition text-cyan-400 font-medium">How is EEG Data Collected?</button>
+                </div>
+
+                <div class="tab-content text-gray-300">
+                    <div class="tab-pane" id="tab1" style="display: block;">
+                        <p align="justify">
+                           EEG (Electroencephalography) is a technique used to record the electrical activity of the brain. Our brain is made up of billions of nerve cells (neurons) that communicate using tiny electrical signals. EEG captures these signals using small sensors called electrodes, which are placed on the scalp. These electrodes detect the brain’s natural electrical patterns (called brainwaves) and send them to a computer for visualization and analysis. EEG is widely used in medical and research fields to study brain function, diagnose conditions like epilepsy and sleep disorders, and understand mental states like focus, relaxation, and stress. It’s completely safe, painless, and non-invasive. EEG is a powerful tool that helps us understand the brain’s complex activity and its role in our thoughts, emotions, and behaviors.
+                        </p>
+                    </div>
+                    <div class="tab-pane" id="tab2" style="display: none;">
+                        <p class="text-gray-300" align="justify">
+                            EEG data collection involves the following steps:
+                            <ul class="list-disc list-inside mt-4" align="justify">
+                                <li>Preparation: The person’s scalp is cleaned to ensure good contact between the skin and the electrodes.</li>
+                                <li>Electrode Placement: Special EEG caps or individual electrodes are placed on the scalp according to standardized systems (like the 10-20 system) to cover specific areas of the brain.</li>
+                                <li>Signal Acquisition: The electrodes detect the brain’s electrical signals and transmit them to an EEG amplifier.</li>
+                                <li>Recording: The amplified signals are recorded on a computer in the form of continuous waves or segmented into time intervals, depending on the task (e.g., resting state, performing a task, reacting to a stimulus).</li>
+                                <li>Storage: The data is saved in a digital format (often as .edf, .csv, or .mat files) for further processing and analysis.</li>
+                            </ul>
+                            <p class="text-gray-300" align="justify">
+                                Good data collection ensures minimal noise and artifacts, such as interference from eye movements or muscle activity.
+                            </p>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Preprocessing Section -->
+        <section class="py-20" data-aos="fade-up">
+            <div class="max-w-5xl mx-auto px-6 glow-card p-10">
+                <h3 class="text-3xl font-bold text-cyan-500 neon-text mb-4">Preprocessing EEG Dataset</h3>
+                <p class="text-gray-300" align="justify">
+                 Preprocessing is the step where raw EEG data is cleaned and prepared for analysis. Raw EEG signals often contain noise from various sources like eye blinks, muscle movements, or electrical interference. Preprocessing improves data quality by removing these unwanted signals.
+                            Common preprocessing steps include:
+                            <ul align="justify" class="list-disc list-inside mt-4">
+                                <li>Filtering: Removing unwanted frequency components (like electrical noise or drift).</li>
+                                <li>Artifact Removal: Eliminating signals caused by non-brain activities (e.g., eye blinks, jaw movement).</li>
+                                <li>Segmentation: Dividing continuous EEG into smaller time-based segments for analysis.</li>
+                                <li>Normalization: Adjusting the signal values to a standard range.</li>
+                                <li>Denoising: Applying algorithms to reduce random or background noise.</li>
+                            </ul>
+                            <p class="text-gray-300" align="justify">
+                                Preprocessing ensures that the EEG data is clean, consistent, and ready for accurate interpretation, whether for medical diagnosis or brain-computer interface applications.
+                            </p>
+                        </p>
+            </div>
+        </section>
+
+        <!-- Transfer Learning Section -->
+        <section class="py-20" data-aos="fade-up">
+            <div class="max-w-5xl mx-auto px-6 glow-card p-10">
+                <h3 class="text-3xl font-bold text-cyan-500 neon-text mb-4">Transfer Learning EEG Dataset</h3>
+                <p class="text-gray-300" align="justify">
+                   Transfer Learning leverages pre-trained EEG models to enhance the analysis of new EEG datasets. By using models like EEGNet, DeepConvNet, and ConvAutoencoder, features are extracted and combined to generate refined EEG signals. Common steps in EEG transfer learning include:
+                            <ul align="justify" class="list-disc list-inside mt-4">
+                                <ul>
+      <li>Feature Extraction: Using pre-trained models to capture meaningful patterns from EEG signals.</li>
+      <li>Encoding: Compressing EEG data via autoencoders to highlight essential features.</li>
+      <li>Model Fusion:Combining outputs from multiple models to improve signal representation.</li>
+      <li>Refinement:Producing a cleaned and enhanced EEG dataset ready for further analysis.</li>
+    </ul>
+    <p>
+      Transfer learning ensures faster, more accurate EEG interpretation without training models from scratch, making it ideal for research and real-time applications.
+    </p>
+                        </p>
+            </div>
+        </section>
+
+        <!-- Applications Section -->
+        <section class="py-20" data-aos="fade-up">
+            <div class="max-w-5xl mx-auto px-6 glow-card p-10">
+                <h3 class="text-3xl font-bold text-cyan-500 neon-text mb-4">Applications of EEG</h3>
+                 EEG is a powerful tool with a wide range of applications in both healthcare and research. Here are some of its most common and impactful uses:
+                    <ul align="justify" class="list-disc list-inside mt-4">
+                        <li>Medical Diagnosis: Used to detect and monitor brain disorders like epilepsy, sleep disorders, and brain injuries.</li>
+                        <li>Neuroscience Research: Helps scientists study brain functions such as memory, attention, and emotion.</li>
+                        <li>Mental Health & Neurofeedback: Assists in treating conditions like anxiety, ADHD, and stress by training the brain using real-time feedback.</li>
+                        <li>Brain-Computer Interfaces (BCIs): Enables control of external devices using brain signals, especially for people with physical disabilities.</li>
+                        <li>Cognitive Enhancement & Wellness: Used in apps and devices to improve focus, relaxation, and overall mental performance.</li>
+                    </ul>
+                </p>
+            </div>
+        </section>
+
+        <!-- Preprocessing Upload Section -->
+        <section id="preprocess-upload" class="py-20" data-aos="fade-up">
+            <div class="max-w-2xl mx-auto px-6 glow-card p-10 text-center">
+                <h3 class="text-3xl font-bold text-cyan-500 neon-text mb-6">Upload EEG File for Preprocessing</h3>
+                <form id="preprocess-form" method="POST" enctype="multipart/form-data" action="/upload/preprocess" class="space-y-6">
+                    <input type="file" name="eeg_file" accept=".xlsx" required class="w-full p-3 rounded-lg bg-gray-800 border border-cyan-500 text-white">
+                    <input type="text" name="filename" placeholder="Enter output filename" required class="w-full p-3 rounded-lg bg-gray-800 border border-cyan-500 text-white">
+                    <button type="submit" class="w-full py-3 neon-button text-black font-semibold rounded-lg hover:scale-105 transition transform">Upload & Preprocess</button>
+                </form>
+                <div id="preprocess-spinner" class="mt-6 hidden text-cyan-400 text-sm animate-pulse">
+                    ⏳ Processing EEG file...
+                </div>
+            </div>
+        </section>
+
+        <!-- Transfer Learning Upload Section -->
+        <section id="transfer-upload" class="py-20" data-aos="fade-up">
+            <div class="max-w-2xl mx-auto px-6 glow-card p-10 text-center">
+                <h3 class="text-3xl font-bold text-cyan-500 neon-text mb-6">Upload EEG File for Transfer Learning</h3>
+                <form id="transfer-form" method="POST" enctype="multipart/form-data" action="/upload/transfer" class="space-y-6">
+                    <input type="file" name="eeg_file" accept=".csv" required class="w-full p-3 rounded-lg bg-gray-800 border border-cyan-500 text-white">
+                    <input type="text" name="filename" placeholder="Enter output filename" required class="w-full p-3 rounded-lg bg-gray-800 border border-cyan-500 text-white">
+                    <select name="method" class="w-full p-3 rounded-lg bg-gray-800 border border-cyan-500 text-white">
+                        <option value="encoded" selected>Encoded</option>
+                        <option value="raw">Raw</option>
+                    </select>
+                    <button type="submit" class="w-full py-3 neon-button text-black font-semibold rounded-lg hover:scale-105 transition transform">Upload & Transfer</button>
+                </form>
+                <div id="transfer-spinner" class="mt-6 hidden text-cyan-400 text-sm animate-pulse">
+                    ⏳ Processing EEG file...
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-6 bg-gray-950 text-gray-500">
+        &copy; 2025 EEG Preprocessing App
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({ duration: 1000, once: true });
+
+        // Tab switching functionality
+        const tabs = document.querySelectorAll('.tab-button');
+        const tabPanes = document.querySelectorAll('.tab-pane');
+        tabs.forEach((tab, index) => {
+            tab.addEventListener('click', () => {
+                tabPanes.forEach((pane, paneIndex) => {
+                    pane.style.display = paneIndex === index ? 'block' : 'none';
+                });
+                tabs.forEach(t => t.classList.remove('bg-cyan-600', 'hover:bg-cyan-700'));
+                tab.classList.add('bg-cyan-600', 'hover:bg-cyan-700');
+            });
+        });
+
+        // Form spinner
+        document.getElementById('preprocess-form').addEventListener('submit', () => {
+            document.getElementById('preprocess-spinner').classList.remove('hidden');
+        });
+        document.getElementById('transfer-form').addEventListener('submit', () => {
+            document.getElementById('transfer-spinner').classList.remove('hidden');
+        });
+
+        
+// Emoji options
+const emojis = ['🧠','💭','🌊','⚡','🌀'];
+const container = document.querySelector('.floating-emojis');
+
+for(let i=0; i<20; i++){ // Number of floating emojis
+    const emoji = document.createElement('span');
+    emoji.innerText = emojis[Math.floor(Math.random()*emojis.length)];
+    
+    // Random positions in viewport (px or %)
+    emoji.style.setProperty('--x0', Math.random()*100 + 'vw');
+    emoji.style.setProperty('--y0', Math.random()*100 + 'vh');
+    emoji.style.setProperty('--x1', Math.random()*100 + 'vw');
+    emoji.style.setProperty('--y1', Math.random()*100 + 'vh');
+    emoji.style.setProperty('--x2', Math.random()*100 + 'vw');
+    emoji.style.setProperty('--y2', Math.random()*100 + 'vh');
+    emoji.style.setProperty('--x3', Math.random()*100 + 'vw');
+    emoji.style.setProperty('--y3', Math.random()*100 + 'vh');
+
+    // Random size
+    const size = 16 + Math.random()*24;
+    emoji.style.fontSize = size + 'px';
+    
+    // Random animation duration
+    emoji.style.animationDuration = 15 + Math.random()*10 + 's';
+
+    container.appendChild(emoji);
+}
+    </script>
+</body>
+</html>
