@@ -67,7 +67,7 @@ def preprocess(file_stream, output_filename):
 
 # -----------------------
 # Transfer Learning Function
-# -----------------------
+
 def perform_transfer(file_stream, output_filename, method):
     if not output_filename.lower().endswith('.csv'):
         output_filename = os.path.splitext(output_filename)[0] + '.csv'
